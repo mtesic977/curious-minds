@@ -7,6 +7,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Curious Minds — Learn something surprising",
   description: "A fresh stream of bite-sized ideas, discoveries, and everyday science.",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/apple-touch-icon.svg",
+  },
 };
 
 export const viewport: Viewport = {

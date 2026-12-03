@@ -6,6 +6,7 @@
     grid-template-columns: minmax(0, 1.08fr) minmax(350px, 0.92fr);
     border: 1px solid rgb(21 32 25 / 8%);
     border-radius: 30px;
+    height: auto;
     overflow: hidden;
     background:
       linear-gradient(135deg, color-mix(in srgb, var(--accent) 20%, #f8faef), transparent 72%),
@@ -32,6 +33,7 @@
 .lesson-content {
   display: flex;
     max-width: 650px;
+    min-width: 0;
     flex-direction: column;
     align-self: center;
     padding: clamp(38px, 5vw, 74px);
@@ -73,6 +75,13 @@
     color: #516057;
     font-size: clamp(16px, 1.4vw, 20px);
     line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.lesson h1,
+.takeaway p,
+.source-link {
+  overflow-wrap: anywhere;
 }
 
 .takeaway {
@@ -198,15 +207,16 @@
 .lesson {
   display: block;
       min-height: max(520px, calc(100dvh - 190px));
+      height: auto;
       border-radius: 23px;
       scroll-snap-stop: always;
 }
 
 .lesson-content {
   position: relative;
-      min-height: 100%;
+      min-height: max(520px, calc(100dvh - 190px));
       justify-content: flex-end;
-      padding: clamp(145px, 34dvh, 250px) 23px 92px;
+      padding: clamp(145px, 34dvh, 250px) 23px 104px;
 }
 
 .lesson-meta {
@@ -274,6 +284,7 @@
 }
 
 .lesson-content {
+  min-height: max(460px, calc(100dvh - 74px));
   padding-top: 150px;
 }
 }

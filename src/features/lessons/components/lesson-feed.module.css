@@ -97,6 +97,8 @@
 
 .lesson-feed {
   display: grid;
+    grid-auto-rows: max-content;
+    align-content: start;
     height: auto;
     min-height: 0;
     flex: 1 1 auto;
