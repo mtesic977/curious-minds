@@ -14,6 +14,8 @@ type LessonCardProps = {
   lesson: Lesson;
   liked: boolean;
   saved: boolean;
+  likePending: boolean;
+  savePending: boolean;
   onLike: () => void;
   onSave: () => void;
   onShare: () => void;
@@ -24,6 +26,8 @@ export function LessonCard({
   lesson,
   liked,
   saved,
+  likePending,
+  savePending,
   onLike,
   onSave,
   onShare,
@@ -61,6 +65,8 @@ export function LessonCard({
           className={liked ? "round-action is-active" : "round-action"}
           type="button"
           onClick={onLike}
+          disabled={likePending}
+          aria-busy={likePending}
           aria-label={liked ? "Unlike lesson" : "Like lesson"}
         >
           <HeartIcon filled={liked} />
@@ -69,6 +75,8 @@ export function LessonCard({
           className={saved ? "round-action is-active" : "round-action"}
           type="button"
           onClick={onSave}
+          disabled={savePending}
+          aria-busy={savePending}
           aria-label={saved ? "Remove from saved lessons" : "Save lesson"}
         >
           <BookmarkIcon filled={saved} />

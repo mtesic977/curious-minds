@@ -27,6 +27,25 @@ export type LessonResponse = {
   generatedAt: string;
 };
 
+export type InteractionKind = "liked" | "saved";
+
+export type InteractionState = {
+  likedLessonIds: number[];
+  savedLessonIds: number[];
+};
+
+export function isInteractionState(value: unknown): value is InteractionState {
+  if (!value || typeof value !== "object") return false;
+
+  const state = value as Record<string, unknown>;
+  return (
+    Array.isArray(state.likedLessonIds) &&
+    state.likedLessonIds.every((id) => Number.isInteger(id)) &&
+    Array.isArray(state.savedLessonIds) &&
+    state.savedLessonIds.every((id) => Number.isInteger(id))
+  );
+}
+
 export function isLesson(value: unknown): value is Lesson {
   if (!value || typeof value !== "object") return false;
 

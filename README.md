@@ -8,11 +8,14 @@ A responsive Next.js learning feed for discovering short, source-linked ideas ac
 - Responsive phone, tablet, desktop, and landscape layouts
 - Topic filters
 - Like, save, share, and refresh interactions
+- Anonymous likes and saves persisted in PostgreSQL across reloads
 - Verified-source links and short takeaways
 - Typed `GET /api/lessons` endpoint
 - PostgreSQL-backed content
 - Dockerized Next.js and PostgreSQL stack
 - Application and database health checks
+- GitHub sign-in through Auth.js
+- Automatic migration of anonymous likes and saves into the authenticated account
 
 ## Tech stack
 
@@ -58,6 +61,8 @@ Check the API:
 ```text
 http://localhost:3000/api/health
 http://localhost:3000/api/lessons
+http://localhost:3000/api/auth/providers
+http://localhost:3000/api/auth/session
 ```
 
 Stop the stack:
@@ -92,6 +97,7 @@ By default, local development uses the seed lessons in memory. To use a separate
 2. Set `LESSON_DATA_SOURCE=postgres`.
 3. Configure `DATABASE_URL`.
 4. Apply [db/migrations/001_lessons.sql](db/migrations/001_lessons.sql).
+5. Apply every later file in `db/migrations`, including the Auth.js schema.
 
 Then restart the development server.
 
@@ -108,8 +114,60 @@ Set `DATABASE_SSL=true` when the hosted PostgreSQL provider requires SSL.
 | `POSTGRES_USER` | PostgreSQL user created by Docker Compose |
 | `POSTGRES_PASSWORD` | PostgreSQL password; change the example value |
 | `APP_PORT` | Host port exposed for the application; defaults to `3000` |
+| `COOKIE_SECURE` | Send the anonymous session cookie only over HTTPS |
+| `AUTH_SECRET` | Auth.js encryption/signing secret |
+| `AUTH_URL` | Canonical application URL used by Auth.js |
+| `AUTH_GITHUB_ID` | GitHub OAuth application client ID |
+| `AUTH_GITHUB_SECRET` | GitHub OAuth application client secret |
 
 For Docker Compose, the app service is always configured to use PostgreSQL.
+
+## GitHub authentication
+
+1. Create a GitHub OAuth app in **Settings > Developer settings > OAuth Apps**.
+2. Configure it exactly as follows:
+
+```text
+Application name: Curious Minds
+Homepage URL: http://localhost:3000
+Authorization callback URL: http://localhost:3000/api/auth/callback/github
+```
+
+3. Copy the client ID and generate a client secret.
+4. Set these values in `.env`:
+
+```env
+AUTH_URL=http://localhost:3000
+AUTH_SECRET=<a-long-random-secret>
+AUTH_GITHUB_ID=<github-client-id>
+AUTH_GITHUB_SECRET=<github-client-secret>
+```
+
+5. Generate a random Auth.js secret in PowerShell:
+
+```powershell
+$bytes = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+[Convert]::ToBase64String($bytes)
+```
+
+6. Recreate the app so Compose loads the updated variables:
+
+```powershell
+docker compose up --build -d
+```
+
+7. Open http://localhost:3000 and select **Sign in**.
+
+GitHub sign-in is optional. Without GitHub credentials, anonymous browsing, likes, and saves continue to work. On the first authenticated interaction, the browser's anonymous likes and saves are merged transactionally into the signed-in PostgreSQL account.
+
+For production, create a separate OAuth app or add the production callback URL:
+
+```text
+https://your-domain.example/api/auth/callback/github
+```
+
+Also set `AUTH_URL` to the production origin and `COOKIE_SECURE=true`.
 
 ## Commands
 
@@ -129,27 +187,33 @@ src/
   app/
     api/
       health/
+      interactions/
       lessons/
+      auth/
     layout.tsx
     page.tsx
   features/
+    auth/           # Client session provider
     lessons/
       api/          # Browser-side API calls
       components/   # Feature UI components
       data/         # Local seed lessons
       hooks/        # Feed state and interactions
       services/     # Local and PostgreSQL data sources
+      server/       # Anonymous-session helpers
       types.ts      # Domain types and runtime validation
   components/       # Shared UI primitives
+  lib/              # Auth.js and database configuration
+  types/            # Module type augmentation
 ```
 
 The initial page is rendered by a Server Component. Client interactions live in a dedicated hook, while browser requests and server-only database access are kept in separate modules.
 
 ## Database initialization
 
-PostgreSQL runs the SQL files mounted in `db/migrations` only when the data volume is first initialized. Five sample lessons are inserted into a new database.
+PostgreSQL initializes a new database from the files in `db/migrations`. A dedicated Compose migration service also applies all migration files before the app starts, allowing incremental migrations on existing development volumes. Migrations must remain idempotent.
 
-Existing volumes are not automatically re-migrated. For schema changes, apply a new migration with your migration tool or reset development data with `docker compose down --volumes`.
+For production, use the same SQL files with a migration tool that tracks applied versions instead of relying on file re-execution.
 
 ## Docker troubleshooting
 
@@ -182,10 +246,33 @@ Then recreate the stack:
 docker compose up -d --build
 ```
 
+### GitHub says the `redirect_uri` is not associated with this application
+
+The GitHub OAuth callback registered in the OAuth app does not match the URL generated by Auth.js.
+
+Verify the app reports the expected callback:
+
+```powershell
+curl.exe http://localhost:3000/api/auth/providers
+```
+
+For local development, `callbackUrl` must be:
+
+```text
+http://localhost:3000/api/auth/callback/github
+```
+
+Add that exact value to **Authorization callback URL** in the GitHub OAuth app settings, including the complete `/api/auth/callback/github` path. Do not substitute `127.0.0.1` for `localhost`; the scheme, host, port, and path must match `AUTH_URL`.
+
+After changing GitHub settings, retry sign-in. After changing `.env`, recreate the app container:
+
+```powershell
+docker compose up --build -d
+```
+
 ## Roadmap
 
-- Persistent likes and saved lessons
-- User accounts and profiles
+- User profile and account settings
 - External educational content providers
 - Search and personalized recommendations
 - Automated tests and CI

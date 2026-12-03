@@ -1,10 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Dispatch, SetStateAction } from "react";
-import { fetchLessons } from "@/features/lessons/api/lesson-api";
+import {
+  fetchInteractions,
+  fetchLessons,
+  updateInteraction,
+} from "@/features/lessons/api/lesson-api";
 import {
   lessonCategories,
+  type InteractionKind,
+  type InteractionState,
   type Lesson,
   type LessonFeedCategory,
 } from "@/features/lessons/types";
@@ -19,6 +24,7 @@ export function useLessonFeed(initialLessons: Lesson[]) {
   const [activeId, setActiveId] = useState(initialLessons[0]?.id ?? 0);
   const [notice, setNotice] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [pendingInteractions, setPendingInteractions] = useState<Set<string>>(new Set());
   const feedRef = useRef<HTMLDivElement>(null);
 
   const lessonsByCategory = useMemo(() => {
@@ -57,16 +63,23 @@ export function useLessonFeed(initialLessons: Lesson[]) {
     return () => observer.disconnect();
   }, [category, visibleLessons]);
 
-  function toggleSet(
-    id: number,
-    setter: Dispatch<SetStateAction<Set<number>>>,
-  ) {
-    setter((current) => {
-      const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchInteractions(controller.signal)
+      .then((state) => applyInteractionState(state))
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          showNotice(error instanceof Error ? error.message : "Unable to load interactions.");
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  function applyInteractionState(state: InteractionState) {
+    setLiked(new Set(state.likedLessonIds));
+    setSaved(new Set(state.savedLessonIds));
   }
 
   function showNotice(message: string) {
@@ -127,6 +140,37 @@ export function useLessonFeed(initialLessons: Lesson[]) {
     }
   }
 
+  async function changeInteraction(id: number, kind: InteractionKind) {
+    const key = `${kind}:${id}`;
+    if (pendingInteractions.has(key)) return;
+
+    const current = kind === "liked" ? liked : saved;
+    const setter = kind === "liked" ? setLiked : setSaved;
+    const active = !current.has(id);
+    const previous = new Set(current);
+
+    setPendingInteractions((pending) => new Set(pending).add(key));
+    setter((values) => {
+      const next = new Set(values);
+      if (active) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+    try {
+      applyInteractionState(await updateInteraction(id, kind, active));
+    } catch (error) {
+      setter(previous);
+      showNotice(error instanceof Error ? error.message : "Unable to update this lesson.");
+    } finally {
+      setPendingInteractions((pending) => {
+        const next = new Set(pending);
+        next.delete(key);
+        return next;
+      });
+    }
+  }
+
   return {
     activeId,
     categories: feedCategories,
@@ -137,13 +181,14 @@ export function useLessonFeed(initialLessons: Lesson[]) {
     liked,
     moveToNext,
     notice,
+    pendingInteractions,
     positionByLessonId,
     refresh,
     saved,
     share,
     showNotice,
-    toggleLiked: (id: number) => toggleSet(id, setLiked),
-    toggleSaved: (id: number) => toggleSet(id, setSaved),
+    toggleLiked: (id: number) => changeInteraction(id, "liked"),
+    toggleSaved: (id: number) => changeInteraction(id, "saved"),
     visibleLessons,
   };
 }

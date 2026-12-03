@@ -33,11 +33,41 @@ services:
       LESSON_DATA_SOURCE: postgres
       DATABASE_URL: postgresql://${POSTGRES_USER:-curious}:${POSTGRES_PASSWORD:-change-me}@database:5432/${POSTGRES_DB:-curious_minds}
       DATABASE_SSL: "false"
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      AUTH_SECRET: ${AUTH_SECRET:-development-secret-change-before-production}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
+      AUTH_TRUST_HOST: "true"
+      AUTH_GITHUB_ID: ${AUTH_GITHUB_ID:-}
+      AUTH_GITHUB_SECRET: ${AUTH_GITHUB_SECRET:-}
     ports:
       - "${APP_PORT:-3000}:3000"
     depends_on:
       database:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - curious-minds-network
+
+  migrate:
+    image: postgres:17-alpine
+    restart: "no"
+    environment:
+      PGHOST: database
+      PGDATABASE: ${POSTGRES_DB:-curious_minds}
+      PGUSER: ${POSTGRES_USER:-curious}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - ./db/migrations:/migrations:ro
+    depends_on:
+      database:
+        condition: service_healthy
+    command:
+      [
+        "sh",
+        "-c",
+        "set -e; for migration in /migrations/*.sql; do echo \"Applying $$migration\"; psql --set ON_ERROR_STOP=1 --file \"$$migration\"; done",
+      ]
     networks:
       - curious-minds-network
 

@@ -1,11 +1,18 @@
 "use client";
 
 import { ArrowIcon, BookmarkIcon, SparkIcon } from "@/components/icons";
+import { AccountMenu } from "@/features/auth/components/account-menu";
 import { LessonCard } from "@/features/lessons/components/lesson-card";
 import { useLessonFeed } from "@/features/lessons/hooks/use-lesson-feed";
 import type { Lesson } from "@/features/lessons/types";
 
-export function LessonFeed({ initialLessons }: { initialLessons: Lesson[] }) {
+export function LessonFeed({
+  initialLessons,
+  authEnabled,
+}: {
+  initialLessons: Lesson[];
+  authEnabled: boolean;
+}) {
   const feed = useLessonFeed(initialLessons);
 
   return (
@@ -29,7 +36,11 @@ export function LessonFeed({ initialLessons }: { initialLessons: Lesson[] }) {
           <button
             className="saved-button"
             type="button"
-            aria-label={feed.saved.size ? `${feed.saved.size} saved lessons` : "Saved lessons"}
+            aria-label={
+              feed.saved.size
+                ? `${feed.saved.size} saved ${feed.saved.size === 1 ? "lesson" : "lessons"}`
+                : "Saved lessons"
+            }
             onClick={() => feed.showNotice(
               feed.saved.size
                 ? `${feed.saved.size} saved ${feed.saved.size === 1 ? "lesson" : "lessons"}`
@@ -40,7 +51,10 @@ export function LessonFeed({ initialLessons }: { initialLessons: Lesson[] }) {
             <span>Saved</span>
             {feed.saved.size > 0 && <span className="saved-count">{feed.saved.size}</span>}
           </button>
-          <button className="avatar" type="button" aria-label="Open profile">CM</button>
+          <AccountMenu
+            authEnabled={authEnabled}
+            onUnavailable={() => feed.showNotice("GitHub sign-in is not configured yet.")}
+          />
         </div>
       </header>
 
@@ -71,6 +85,8 @@ export function LessonFeed({ initialLessons }: { initialLessons: Lesson[] }) {
             lesson={lesson}
             liked={feed.liked.has(lesson.id)}
             saved={feed.saved.has(lesson.id)}
+            likePending={feed.pendingInteractions.has(`liked:${lesson.id}`)}
+            savePending={feed.pendingInteractions.has(`saved:${lesson.id}`)}
             onLike={() => feed.toggleLiked(lesson.id)}
             onSave={() => feed.toggleSaved(lesson.id)}
             onShare={() => feed.share(lesson)}
