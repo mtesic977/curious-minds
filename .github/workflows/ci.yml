@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: curious_minds
+          POSTGRES_USER: curious
+          POSTGRES_PASSWORD: curious_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U curious -d curious_minds"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://curious:curious_ci@localhost:5432/curious_minds
+      DATABASE_SSL: "false"
+      LESSON_DATA_SOURCE: postgres
+      AUTH_SECRET: ci-only-secret-with-at-least-32-characters
+      AUTH_URL: http://localhost:3000
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+      - name: Apply migrations
+        env:
+          PGHOST: localhost
+          PGDATABASE: curious_minds
+          PGUSER: curious
+          PGPASSWORD: curious_ci
+        run: |
+          chmod +x db/migrations/run-migrations.sh
+          sed "s|/migrations/|$PWD/db/migrations/|g" db/migrations/run-migrations.sh | sh
+
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start application stack
+        run: docker compose up --build -d
+      - name: Run browser tests
+        run: npm run test:e2e
+      - if: always()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down --volumes

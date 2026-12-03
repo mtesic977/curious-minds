@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { ArrowIcon, BookmarkIcon, SparkIcon } from "@/components/icons";
 import { AccountMenu } from "@/features/auth/components/account-menu";
 import { LessonCard } from "@/features/lessons/components/lesson-card";
@@ -14,7 +15,8 @@ export function LessonFeed({
   initialLessons: Lesson[];
   authEnabled: boolean;
 }) {
-  const feed = useLessonFeed(initialLessons);
+  const feedRef = useRef<HTMLDivElement>(null);
+  const feed = useLessonFeed(initialLessons, feedRef);
 
   return (
     <main className="app-shell">
@@ -35,18 +37,17 @@ export function LessonFeed({
             <span className={styles["refresh-label"]}>{feed.isRefreshing ? "Loading…" : "Fresh ideas"}</span>
           </button>
           <button
-            className={styles["saved-button"]}
+            className={feed.savedOnly
+              ? `${styles["saved-button"]} ${styles["saved-button--active"]}`
+              : styles["saved-button"]}
             type="button"
             aria-label={
               feed.saved.size
                 ? `${feed.saved.size} saved ${feed.saved.size === 1 ? "lesson" : "lessons"}`
                 : "Saved lessons"
             }
-            onClick={() => feed.showNotice(
-              feed.saved.size
-                ? `${feed.saved.size} saved ${feed.saved.size === 1 ? "lesson" : "lessons"}`
-                : "Save a lesson to find it here",
-            )}
+            aria-pressed={feed.savedOnly}
+            onClick={feed.toggleSavedView}
           >
             <BookmarkIcon filled={feed.saved.size > 0} />
             <span>Saved</span>
@@ -77,10 +78,18 @@ export function LessonFeed({
 
       <section
         className={styles["lesson-feed"]}
-        ref={feed.feedRef}
+        ref={feedRef}
         aria-label="Bite-sized lessons"
         aria-busy={feed.isRefreshing}
       >
+        {feed.savedOnly && feed.visibleLessons.length === 0 && (
+          <div className={styles["empty-feed"]}>
+            <BookmarkIcon />
+            <h1>No saved lessons yet</h1>
+            <p>Use the bookmark on any idea you want to return to later.</p>
+            <button type="button" onClick={feed.toggleSavedView}>Explore lessons</button>
+          </div>
+        )}
         {feed.visibleLessons.map((lesson, index) => (
           <LessonCard
             key={lesson.id}

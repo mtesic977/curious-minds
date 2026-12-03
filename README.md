@@ -8,6 +8,7 @@ A responsive Next.js learning feed for discovering short, source-linked ideas ac
 - Responsive phone, tablet, desktop, and landscape layouts
 - Topic filters
 - Like, save, share, and refresh interactions
+- Dedicated saved-lessons view and shareable `?view=saved` URL
 - Anonymous likes and saves persisted in PostgreSQL across reloads
 - Verified-source links and short takeaways
 - Typed `GET /api/lessons` endpoint
@@ -16,6 +17,7 @@ A responsive Next.js learning feed for discovering short, source-linked ideas ac
 - Application and database health checks
 - GitHub sign-in through Auth.js
 - Automatic migration of anonymous likes and saves into the authenticated account
+- GitHub Actions CI for linting, unit tests, migrations, builds, and browser tests
 - Protected lesson administration for creating, editing, drafting, and publishing content
 
 ## Tech stack
@@ -206,6 +208,12 @@ npm run test:e2e
 ```
 
 Override the tested host with `PLAYWRIGHT_BASE_URL` when the app runs on another URL.
+
+## Continuous integration
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) runs on pushes and pull requests for `main` and `master`. It verifies dependency installation, linting, unit tests, tracked migrations, a production build, and desktop/mobile Playwright flows.
+
+Production hosting is intentionally provider-neutral for now. The Docker stack is ready to deploy once a platform and managed PostgreSQL provider are selected.
 
 ## Architecture
 

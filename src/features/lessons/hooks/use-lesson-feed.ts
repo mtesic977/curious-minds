@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { RefObject } from "react";
 import {
   fetchInteractions,
   fetchLessons,
@@ -16,7 +17,10 @@ import {
 
 const feedCategories: LessonFeedCategory[] = ["For you", ...lessonCategories];
 
-export function useLessonFeed(initialLessons: Lesson[]) {
+export function useLessonFeed(
+  initialLessons: Lesson[],
+  feedRef: RefObject<HTMLDivElement | null>,
+) {
   const [lessons, setLessons] = useState(initialLessons);
   const [category, setCategory] = useState<LessonFeedCategory>("For you");
   const [saved, setSaved] = useState<Set<number>>(new Set());
@@ -25,7 +29,9 @@ export function useLessonFeed(initialLessons: Lesson[]) {
   const [notice, setNotice] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [pendingInteractions, setPendingInteractions] = useState<Set<string>>(new Set());
-  const feedRef = useRef<HTMLDivElement>(null);
+  const [savedOnly, setSavedOnly] = useState(
+    () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("view") === "saved",
+  );
 
   const lessonsByCategory = useMemo(() => {
     const groups = Object.fromEntries(
@@ -36,7 +42,9 @@ export function useLessonFeed(initialLessons: Lesson[]) {
     return groups;
   }, [lessons]);
 
-  const visibleLessons = lessonsByCategory[category];
+  const visibleLessons = savedOnly
+    ? lessons.filter((lesson) => saved.has(lesson.id))
+    : lessonsByCategory[category];
   const positionByLessonId = useMemo(
     () => new Map(visibleLessons.map((lesson, index) => [lesson.id, index])),
     [visibleLessons],
@@ -61,7 +69,7 @@ export function useLessonFeed(initialLessons: Lesson[]) {
 
     feed.querySelectorAll<HTMLElement>("[data-lesson-id]").forEach((lesson) => observer.observe(lesson));
     return () => observer.disconnect();
-  }, [category, visibleLessons]);
+  }, [category, feedRef, savedOnly, visibleLessons]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,6 +96,10 @@ export function useLessonFeed(initialLessons: Lesson[]) {
   }
 
   function changeCategory(next: LessonFeedCategory) {
+    setSavedOnly(false);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("view");
+    window.history.replaceState({}, "", url);
     setCategory(next);
     const firstLesson = lessonsByCategory[next][0];
     if (firstLesson) setActiveId(firstLesson.id);
@@ -132,6 +144,8 @@ export function useLessonFeed(initialLessons: Lesson[]) {
       setLessons(refreshedLessons);
       setActiveId(refreshedLessons[0]?.id ?? 0);
       setCategory("For you");
+      setSavedOnly(false);
+      window.history.replaceState({}, "", "/");
       showNotice("Fresh ideas loaded");
     } catch (error) {
       showNotice(error instanceof Error ? error.message : "Unable to load lessons.");
@@ -171,12 +185,25 @@ export function useLessonFeed(initialLessons: Lesson[]) {
     }
   }
 
+  function toggleSavedView() {
+    const next = !savedOnly;
+    setSavedOnly(next);
+    const url = new URL(window.location.href);
+    if (next) url.searchParams.set("view", "saved");
+    else url.searchParams.delete("view");
+    window.history.replaceState({}, "", url);
+    const firstLesson = next
+      ? lessons.find((lesson) => saved.has(lesson.id))
+      : lessonsByCategory[category][0];
+    if (firstLesson) setActiveId(firstLesson.id);
+    requestAnimationFrame(() => feedRef.current?.scrollTo({ top: 0, behavior: "smooth" }));
+  }
+
   return {
     activeId,
     categories: feedCategories,
     category,
     changeCategory,
-    feedRef,
     isRefreshing,
     liked,
     moveToNext,
@@ -185,10 +212,12 @@ export function useLessonFeed(initialLessons: Lesson[]) {
     positionByLessonId,
     refresh,
     saved,
+    savedOnly,
     share,
     showNotice,
     toggleLiked: (id: number) => changeInteraction(id, "liked"),
     toggleSaved: (id: number) => changeInteraction(id, "saved"),
+    toggleSavedView,
     visibleLessons,
   };
 }

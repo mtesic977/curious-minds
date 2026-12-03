@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   lessonCategories,
@@ -92,7 +93,7 @@ export function LessonAdmin({ initialLessons }: { initialLessons: LessonDraft[] 
     <main className={styles["admin-shell"]}>
       <header className={styles["admin-header"]}>
         <div>
-          <a href="/" className={styles["admin-back"]}>← Back to feed</a>
+          <Link href="/" className={styles["admin-back"]}>← Back to feed</Link>
           <h1>Lesson curation</h1>
           <p>Create, review, and publish bite-sized lessons.</p>
         </div>

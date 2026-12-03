@@ -29,6 +29,19 @@ test("persists a saved lesson through a reload", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Remove from saved lessons" })).toHaveCount(1);
 });
 
+test("shows saved lessons in a dedicated view", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Save lesson" }).first().click();
+  await expect(page.getByRole("button", { name: "1 saved lesson" })).toBeVisible();
+
+  await page.getByRole("button", { name: "1 saved lesson" }).click();
+  await expect(page).toHaveURL(/\?view=saved$/);
+  await expect(page.locator("article")).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Remove from saved lessons" }).click();
+  await expect(page.getByRole("heading", { name: "No saved lessons yet" })).toBeVisible();
+});
+
 test("does not overflow horizontally on a phone", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"));
   await page.goto("/");

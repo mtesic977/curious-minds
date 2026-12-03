@@ -4,6 +4,17 @@
     align-items: center;
 }
 
+.saved-button--active {
+  border-radius: 999px;
+  color: white;
+  background: var(--green);
+}
+
+.saved-button--active .saved-count {
+  color: var(--green);
+  background: white;
+}
+
 .header-actions {
   gap: 14px;
 }
@@ -114,6 +125,53 @@
 
 .lesson-feed::-webkit-scrollbar {
   display: none;
+}
+
+.empty-feed {
+  display: flex;
+  width: min(560px, 100%);
+  min-height: 360px;
+  margin: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: rgb(255 255 255 / 55%);
+  text-align: center;
+}
+
+.empty-feed > svg {
+  width: 34px;
+  height: 34px;
+  color: var(--green);
+}
+
+.empty-feed h1 {
+  margin: 18px 0 8px;
+  font-family: "Manrope", Arial, sans-serif;
+  font-size: clamp(28px, 5vw, 42px);
+  letter-spacing: -1.5px;
+}
+
+.empty-feed p {
+  max-width: 360px;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.empty-feed button {
+  min-height: 44px;
+  margin-top: 22px;
+  padding: 10px 18px;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  color: white;
+  background: var(--green);
+  cursor: pointer;
+  font-weight: 700;
 }
 
 .feed-footer {
