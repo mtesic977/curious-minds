@@ -176,7 +176,18 @@ npm run dev
 npm run build
 npm start
 npm run lint
+npm test
+npm run test:e2e
 ```
+
+Start Docker before running the Playwright suite:
+
+```powershell
+docker compose up -d
+npm run test:e2e
+```
+
+Override the tested host with `PLAYWRIGHT_BASE_URL` when the app runs on another URL.
 
 ## Architecture
 
@@ -275,5 +286,5 @@ docker compose up --build -d
 - User profile and account settings
 - External educational content providers
 - Search and personalized recommendations
-- Automated tests and CI
+- Continuous integration
 - Production migration runner
