@@ -1,0 +1,247 @@
+.lesson-art {
+  position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 380px;
+    background:
+      radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 55%, white), transparent 42%),
+      color-mix(in srgb, var(--accent) 10%, #e9ebde);
+}
+
+.lesson-art::after {
+  position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(35 55 41 / 13%) 1px, transparent 1px);
+    background-size: 18px 18px;
+    content: "";
+    mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent);
+}
+
+.planet {
+  z-index: 2;
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    box-shadow: inset -24px -18px 45px rgb(36 74 54 / 23%), 0 28px 45px rgb(50 65 44 / 15%);
+}
+
+.planet--large {
+  top: 29%;
+    left: 27%;
+    width: 45%;
+    aspect-ratio: 1;
+    background:
+      radial-gradient(circle at 32% 24%, rgb(255 255 255 / 65%), transparent 16%),
+      repeating-linear-gradient(18deg, #d5f48c 0 18px, #9fcf72 19px 31px);
+}
+
+.planet--small {
+  top: 18%;
+    left: 70%;
+    width: 8%;
+    aspect-ratio: 1;
+    background: #f8f2cb;
+}
+
+.orbit {
+  position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 78%;
+    height: 32%;
+    border: 2px solid rgb(41 78 57 / 29%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotate(-22deg);
+}
+
+.orbit--two {
+  width: 94%;
+    height: 58%;
+    transform: translate(-50%, -50%) rotate(28deg);
+}
+
+.leaf {
+  position: absolute;
+    z-index: 2;
+    display: block;
+    width: 27%;
+    height: 42%;
+    border-radius: 80% 8% 80% 8%;
+    background: linear-gradient(135deg, var(--accent), #3f8058);
+    box-shadow: inset -14px -13px 26px rgb(24 66 40 / 28%), 0 30px 55px rgb(35 60 39 / 16%);
+}
+
+.leaf--one {
+  top: 16%;
+    left: 45%;
+    transform: rotate(4deg);
+}
+
+.leaf--two {
+  top: 34%;
+    left: 22%;
+    transform: rotate(-68deg);
+}
+
+.leaf--three {
+  top: 49%;
+    left: 48%;
+    transform: rotate(28deg) scale(0.84);
+}
+
+.stem {
+  position: absolute;
+    z-index: 1;
+    top: 14%;
+    left: 48%;
+    width: 3px;
+    height: 74%;
+    background: #376c4d;
+    transform: rotate(13deg);
+}
+
+.brain-half {
+  position: absolute;
+    top: 28%;
+    width: 31%;
+    height: 42%;
+    border: 2px solid rgb(68 49 91 / 32%);
+    background: color-mix(in srgb, var(--accent) 76%, white);
+    box-shadow: 0 28px 45px rgb(74 54 90 / 12%);
+}
+
+.brain-half--left {
+  left: 19%;
+    border-radius: 48% 34% 22% 50%;
+    transform: rotate(-7deg);
+}
+
+.brain-half--right {
+  right: 19%;
+    border-radius: 34% 48% 50% 22%;
+    transform: rotate(7deg);
+}
+
+.brain-line {
+  z-index: 2;
+    position: absolute;
+    left: 33%;
+    width: 34%;
+    height: 12px;
+    border-top: 3px solid rgb(68 49 91 / 29%);
+    border-radius: 50%;
+}
+
+.brain-line--one {
+  top: 38%; transform: rotate(8deg);
+}
+
+.brain-line--two {
+  top: 48%; transform: rotate(-7deg);
+}
+
+.brain-line--three {
+  top: 57%; transform: rotate(5deg);
+}
+
+.network-node {
+  z-index: 2;
+    position: absolute;
+    width: 16%;
+    aspect-ratio: 1;
+    border: 2px solid rgb(92 56 28 / 24%);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 18px 38px rgb(80 54 30 / 15%);
+}
+
+.network-node--1 {
+  top: 22%; left: 19%;
+}
+
+.network-node--2 {
+  top: 18%; left: 65%; width: 9%;
+}
+
+.network-node--3 {
+  top: 47%; left: 42%; width: 20%;
+}
+
+.network-node--4 {
+  top: 67%; left: 18%; width: 10%;
+}
+
+.network-node--5 {
+  top: 72%; left: 70%; width: 12%;
+}
+
+.network-node--6 {
+  top: 40%; left: 77%; width: 7%;
+}
+
+.network-line {
+  position: absolute;
+    height: 2px;
+    background: rgb(92 56 28 / 26%);
+    transform-origin: left;
+}
+
+.network-line--one {
+  top: 31%; left: 31%; width: 45%; transform: rotate(12deg);
+}
+
+.network-line--two {
+  top: 56%; left: 26%; width: 34%; transform: rotate(-32deg);
+}
+
+.network-line--three {
+  top: 59%; left: 59%; width: 23%; transform: rotate(33deg);
+}
+
+.pulse-ring {
+  position: absolute;
+    top: 50%;
+    left: 50%;
+    aspect-ratio: 1;
+    border: 2px solid rgb(104 45 68 / 18%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.pulse-ring--one {
+  width: 66%;
+}
+
+.pulse-ring--two {
+  width: 42%;
+}
+
+.pulse-heart {
+  position: absolute;
+    top: 50%;
+    left: 50%;
+    color: #a94767;
+    font-size: clamp(90px, 12vw, 160px);
+    line-height: 1;
+    text-shadow: 0 24px 45px rgb(112 43 67 / 20%);
+    transform: translate(-50%, -50%);
+}
+
+@media (max-width: 680px) {
+.lesson-art {
+  position: absolute;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 38%;
+      min-height: 0;
+      opacity: 0.84;
+      mask-image: linear-gradient(to bottom, black 56%, transparent);
+}
+}
+
+@media (max-height: 620px) and (max-width: 680px) and (orientation: portrait) {
+.lesson-art {
+  height: 30%;
+}
+}

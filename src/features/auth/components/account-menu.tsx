@@ -2,6 +2,7 @@
 
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
+import styles from "./account-menu.module.css";
 
 export function AccountMenu({
   authEnabled,
@@ -13,6 +14,7 @@ export function AccountMenu({
   const { data: session, status } = useSession();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const avatarRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -24,7 +26,7 @@ export function AccountMenu({
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpen(false);
-        containerRef.current?.querySelector<HTMLButtonElement>(".avatar")?.focus();
+        avatarRef.current?.focus();
       }
     }
 
@@ -39,7 +41,7 @@ export function AccountMenu({
   if (!session?.user) {
     return (
       <button
-        className="auth-button"
+        className={styles["auth-button"]}
         type="button"
         disabled={status === "loading"}
         onClick={() => {
@@ -56,9 +58,10 @@ export function AccountMenu({
   const displayName = session.user.name ?? "Curious Mind";
 
   return (
-    <div className="account-menu" ref={containerRef}>
+    <div className={styles["account-menu"]} ref={containerRef}>
       <button
-        className="avatar avatar--signed-in"
+        ref={avatarRef}
+        className={styles.avatar}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-label={`Open account menu for ${displayName}`}
@@ -76,19 +79,19 @@ export function AccountMenu({
       </button>
 
       {open && (
-        <div className="account-menu-panel" id="account-menu-panel" role="menu">
-          <div className="account-menu-identity">
+        <div className={styles["account-menu-panel"]} id="account-menu-panel" role="menu">
+          <div className={styles["account-menu-identity"]}>
             <strong>{displayName}</strong>
             {session.user.email && <span>{session.user.email}</span>}
           </div>
-          <div className="account-menu-divider" />
+          <div className={styles["account-menu-divider"]} />
           {session.isAdmin && (
-            <a className="account-menu-action" role="menuitem" href="/admin/lessons">
+            <a className={styles["account-menu-action"]} role="menuitem" href="/admin/lessons">
               Manage lessons
             </a>
           )}
           <button
-            className="account-menu-action"
+            className={styles["account-menu-action"]}
             type="button"
             role="menuitem"
             onClick={() => {

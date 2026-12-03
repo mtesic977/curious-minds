@@ -5,6 +5,7 @@ import { AccountMenu } from "@/features/auth/components/account-menu";
 import { LessonCard } from "@/features/lessons/components/lesson-card";
 import { useLessonFeed } from "@/features/lessons/hooks/use-lesson-feed";
 import type { Lesson } from "@/features/lessons/types";
+import styles from "./lesson-feed.module.css";
 
 export function LessonFeed({
   initialLessons,
@@ -22,19 +23,19 @@ export function LessonFeed({
           <span className="brand-mark"><SparkIcon /></span>
           <span>curious minds</span>
         </a>
-        <div className="header-actions">
+        <div className={styles["header-actions"]}>
           <button
-            className="refresh-button"
+            className={styles["refresh-button"]}
             type="button"
             onClick={feed.refresh}
             disabled={feed.isRefreshing}
             aria-label={feed.isRefreshing ? "Refreshing lessons" : "Load fresh lessons"}
           >
-            <span className="refresh-icon" aria-hidden="true">↻</span>
-            <span className="refresh-label">{feed.isRefreshing ? "Loading…" : "Fresh ideas"}</span>
+            <span className={styles["refresh-icon"]} aria-hidden="true">↻</span>
+            <span className={styles["refresh-label"]}>{feed.isRefreshing ? "Loading…" : "Fresh ideas"}</span>
           </button>
           <button
-            className="saved-button"
+            className={styles["saved-button"]}
             type="button"
             aria-label={
               feed.saved.size
@@ -49,7 +50,7 @@ export function LessonFeed({
           >
             <BookmarkIcon filled={feed.saved.size > 0} />
             <span>Saved</span>
-            {feed.saved.size > 0 && <span className="saved-count">{feed.saved.size}</span>}
+            {feed.saved.size > 0 && <span className={styles["saved-count"]}>{feed.saved.size}</span>}
           </button>
           <AccountMenu
             authEnabled={authEnabled}
@@ -58,10 +59,12 @@ export function LessonFeed({
         </div>
       </header>
 
-      <div className="category-bar" aria-label="Lesson categories">
+      <div className={styles["category-bar"]} aria-label="Lesson categories">
         {feed.categories.map((item) => (
           <button
-            className={item === feed.category ? "category category--active" : "category"}
+            className={item === feed.category
+              ? `${styles.category} ${styles["category--active"]}`
+              : styles.category}
             key={item}
             type="button"
             aria-pressed={item === feed.category}
@@ -73,7 +76,7 @@ export function LessonFeed({
       </div>
 
       <section
-        className="lesson-feed"
+        className={styles["lesson-feed"]}
         ref={feed.feedRef}
         aria-label="Bite-sized lessons"
         aria-busy={feed.isRefreshing}
@@ -94,15 +97,15 @@ export function LessonFeed({
         ))}
       </section>
 
-      <div className="feed-footer">
-        <span className="feed-position" aria-live="polite">
+      <div className={styles["feed-footer"]}>
+        <span aria-live="polite">
           {feed.visibleLessons.length
             ? `${(feed.positionByLessonId.get(feed.activeId) ?? 0) + 1} / ${feed.visibleLessons.length}`
             : "0 / 0"}
         </span>
         <button
           type="button"
-          className="next-lesson"
+          className={styles["next-lesson"]}
           onClick={feed.moveToNext}
           disabled={!feed.visibleLessons.length}
         >
@@ -111,7 +114,11 @@ export function LessonFeed({
         </button>
       </div>
 
-      <aside className={feed.notice ? "toast toast--visible" : "toast"} role="status" aria-live="polite">
+      <aside
+        className={feed.notice ? `${styles.toast} ${styles["toast--visible"]}` : styles.toast}
+        role="status"
+        aria-live="polite"
+      >
         {feed.notice}
       </aside>
     </main>

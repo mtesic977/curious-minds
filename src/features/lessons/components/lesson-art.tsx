@@ -1,48 +1,52 @@
 import type { Lesson } from "@/features/lessons/types";
+import styles from "./lesson-art.module.css";
 
 export function LessonArt({ type }: { type: Lesson["illustration"] }) {
   return (
-    <div className={`lesson-art lesson-art--${type}`} aria-hidden="true">
+    <div className={styles["lesson-art"]} aria-hidden="true">
       {type === "orbit" && (
         <>
-          <span className="planet planet--large" />
-          <span className="planet planet--small" />
-          <span className="orbit orbit--one" />
-          <span className="orbit orbit--two" />
+          <span className={`${styles.planet} ${styles["planet--large"]}`} />
+          <span className={`${styles.planet} ${styles["planet--small"]}`} />
+          <span className={styles.orbit} />
+          <span className={`${styles.orbit} ${styles["orbit--two"]}`} />
         </>
       )}
       {type === "leaf" && (
         <>
-          <span className="leaf leaf--one" />
-          <span className="leaf leaf--two" />
-          <span className="leaf leaf--three" />
-          <span className="stem" />
+          <span className={`${styles.leaf} ${styles["leaf--one"]}`} />
+          <span className={`${styles.leaf} ${styles["leaf--two"]}`} />
+          <span className={`${styles.leaf} ${styles["leaf--three"]}`} />
+          <span className={styles.stem} />
         </>
       )}
       {type === "brain" && (
         <>
-          <span className="brain-half brain-half--left" />
-          <span className="brain-half brain-half--right" />
-          <span className="brain-line brain-line--one" />
-          <span className="brain-line brain-line--two" />
-          <span className="brain-line brain-line--three" />
+          <span className={`${styles["brain-half"]} ${styles["brain-half--left"]}`} />
+          <span className={`${styles["brain-half"]} ${styles["brain-half--right"]}`} />
+          <span className={`${styles["brain-line"]} ${styles["brain-line--one"]}`} />
+          <span className={`${styles["brain-line"]} ${styles["brain-line--two"]}`} />
+          <span className={`${styles["brain-line"]} ${styles["brain-line--three"]}`} />
         </>
       )}
       {type === "network" && (
         <>
           {[1, 2, 3, 4, 5, 6].map((node) => (
-            <span key={node} className={`network-node network-node--${node}`} />
+            <span
+              key={node}
+              className={`${styles["network-node"]} ${styles[`network-node--${node}`]}`}
+            />
           ))}
-          <span className="network-line network-line--one" />
-          <span className="network-line network-line--two" />
-          <span className="network-line network-line--three" />
+          <span className={`${styles["network-line"]} ${styles["network-line--one"]}`} />
+          <span className={`${styles["network-line"]} ${styles["network-line--two"]}`} />
+          <span className={`${styles["network-line"]} ${styles["network-line--three"]}`} />
         </>
       )}
       {type === "pulse" && (
         <>
-          <span className="pulse-ring pulse-ring--one" />
-          <span className="pulse-ring pulse-ring--two" />
-          <span className="pulse-heart">♥</span>
+          <span className={`${styles["pulse-ring"]} ${styles["pulse-ring--one"]}`} />
+          <span className={`${styles["pulse-ring"]} ${styles["pulse-ring--two"]}`} />
+          <span className={styles["pulse-heart"]}>♥</span>
         </>
       )}
     </div>

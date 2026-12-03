@@ -241,9 +241,9 @@ The initial page is rendered by a Server Component. Client interactions live in 
 
 ## Database initialization
 
-PostgreSQL initializes a new database from the files in `db/migrations`. A dedicated Compose migration service also applies all migration files before the app starts, allowing incremental migrations on existing development volumes. Migrations must remain idempotent.
+PostgreSQL initializes a new database from the files in `db/migrations`. A dedicated Compose migration runner records completed filenames in `schema_migrations` and skips them on subsequent starts. Migration SQL should still be idempotent during the initial Docker database bootstrap.
 
-For production, use the same SQL files with a migration tool that tracks applied versions instead of relying on file re-execution.
+The same tracked runner can be executed against a production PostgreSQL connection by supplying `PGHOST`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD`. Keep the current runner until a more advanced migration platform is required.
 
 ## Docker troubleshooting
 

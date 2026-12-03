@@ -8,6 +8,7 @@ import {
   ShareIcon,
   SparkIcon,
 } from "@/components/icons";
+import styles from "./lesson-card.module.css";
 
 type LessonCardProps = {
   index: number;
@@ -34,35 +35,35 @@ export function LessonCard({
 }: LessonCardProps) {
   return (
     <article
-      className="lesson"
+      className={styles.lesson}
       id={`lesson-${lesson.id}`}
       data-lesson-id={lesson.id}
       style={{ "--accent": lesson.accent } as CSSProperties}
     >
-      <div className="lesson-number" aria-hidden="true">
+      <div className={styles["lesson-number"]} aria-hidden="true">
         {String(index + 1).padStart(2, "0")}
       </div>
       <LessonArt type={lesson.illustration} />
-      <div className="lesson-content">
-        <div className="lesson-meta">
+      <div className={styles["lesson-content"]}>
+        <div className={styles["lesson-meta"]}>
           <span>{lesson.category}</span>
-          <span className="meta-dot" />
+          <span className={styles["meta-dot"]} />
           <span>{lesson.readTime}</span>
         </div>
         <h1>{lesson.title}</h1>
-        <p className="lesson-summary">{lesson.summary}</p>
-        <div className="takeaway">
+        <p className={styles["lesson-summary"]}>{lesson.summary}</p>
+        <div className={styles.takeaway}>
           <SparkIcon />
           <p><strong>Worth knowing:</strong> {lesson.takeaway}</p>
         </div>
-        <a className="source-link" href={lesson.sourceUrl} target="_blank" rel="noreferrer">
+        <a className={styles["source-link"]} href={lesson.sourceUrl} target="_blank" rel="noreferrer">
           <span>Source: {lesson.source}</span>
           <ExternalIcon />
         </a>
       </div>
-      <div className="lesson-actions">
+      <div className={styles["lesson-actions"]}>
         <button
-          className={liked ? "round-action is-active" : "round-action"}
+          className={liked ? `${styles["round-action"]} ${styles["is-active"]}` : styles["round-action"]}
           type="button"
           onClick={onLike}
           disabled={likePending}
@@ -72,7 +73,7 @@ export function LessonCard({
           <HeartIcon filled={liked} />
         </button>
         <button
-          className={saved ? "round-action is-active" : "round-action"}
+          className={saved ? `${styles["round-action"]} ${styles["is-active"]}` : styles["round-action"]}
           type="button"
           onClick={onSave}
           disabled={savePending}
@@ -81,7 +82,7 @@ export function LessonCard({
         >
           <BookmarkIcon filled={saved} />
         </button>
-        <button className="round-action" type="button" onClick={onShare} aria-label="Share lesson">
+        <button className={styles["round-action"]} type="button" onClick={onShare} aria-label="Share lesson">
           <ShareIcon />
         </button>
       </div>

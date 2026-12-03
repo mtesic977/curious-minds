@@ -1,17 +1,14 @@
 import { NextResponse } from "next/server";
 import { updateAdminLesson } from "@/features/admin/admin-lesson-service";
-import { isAdminSession } from "@/features/admin/authorization";
-import { auth } from "@/lib/auth";
+import { requireAdminApiSession } from "@/features/admin/require-admin";
 import { validateLessonDraft } from "@/features/lessons/types";
 
 export async function PUT(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
-  const session = await auth();
-  if (!isAdminSession(session) || !session?.user?.id) {
-    return NextResponse.json({ error: "Not found." }, { status: 404 });
-  }
+  const authorization = await requireAdminApiSession();
+  if (authorization.response) return authorization.response;
 
   const { id: rawId } = await context.params;
   const id = Number(rawId);
@@ -25,7 +22,7 @@ export async function PUT(
       return NextResponse.json({ errors: validation.errors }, { status: 422 });
     }
 
-    const lesson = await updateAdminLesson(id, validation.lesson, session.user.id);
+    const lesson = await updateAdminLesson(id, validation.lesson, authorization.session.user.id);
     return lesson
       ? NextResponse.json({ lesson })
       : NextResponse.json({ error: "Lesson not found." }, { status: 404 });

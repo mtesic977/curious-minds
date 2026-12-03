@@ -1,20 +1,17 @@
 import { NextResponse } from "next/server";
-import { isAdminSession } from "@/features/admin/authorization";
 import { createAdminLesson, getAdminLessons } from "@/features/admin/admin-lesson-service";
-import { auth } from "@/lib/auth";
+import { requireAdminApiSession } from "@/features/admin/require-admin";
 import { validateLessonDraft } from "@/features/lessons/types";
 
 export async function GET() {
-  const session = await auth();
-  if (!isAdminSession(session)) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  const authorization = await requireAdminApiSession();
+  if (authorization.response) return authorization.response;
   return NextResponse.json({ lessons: await getAdminLessons() });
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!isAdminSession(session) || !session?.user?.id) {
-    return NextResponse.json({ error: "Not found." }, { status: 404 });
-  }
+  const authorization = await requireAdminApiSession();
+  if (authorization.response) return authorization.response;
 
   try {
     const validation = validateLessonDraft(await request.json());
@@ -23,7 +20,7 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { lesson: await createAdminLesson(validation.lesson, session.user.id) },
+      { lesson: await createAdminLesson(validation.lesson, authorization.session.user.id) },
       { status: 201 },
     );
   } catch (error) {
