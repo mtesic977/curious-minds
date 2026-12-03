@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowIcon, BookmarkIcon, SparkIcon } from "@/components/icons";
+import { ArrowIcon, BookmarkIcon, HeartIcon, SparkIcon } from "@/components/icons";
 import { AccountMenu } from "@/features/auth/components/account-menu";
 import { LessonCard } from "@/features/lessons/components/lesson-card";
 import { useLessonFeed } from "@/features/lessons/hooks/use-lesson-feed";
@@ -11,12 +11,18 @@ import styles from "./lesson-feed.module.css";
 export function LessonFeed({
   initialLessons,
   authEnabled,
+  initialFilter,
 }: {
   initialLessons: Lesson[];
   authEnabled: boolean;
+  initialFilter: {
+    view: "all" | "saved" | "liked";
+    category: Lesson["category"] | "For you";
+    query: string;
+  };
 }) {
   const feedRef = useRef<HTMLDivElement>(null);
-  const feed = useLessonFeed(initialLessons, feedRef);
+  const feed = useLessonFeed(initialLessons, feedRef, initialFilter);
 
   return (
     <main className="app-shell">
@@ -26,6 +32,19 @@ export function LessonFeed({
           <span>curious minds</span>
         </a>
         <div className={styles["header-actions"]}>
+          <label className={styles["search-box"]}>
+            <span className={styles["sr-only"]}>Search lessons</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m16 16 5 5" />
+            </svg>
+            <input
+              type="search"
+              value={feed.query}
+              onChange={(event) => feed.changeQuery(event.target.value)}
+              placeholder="Search ideas"
+            />
+          </label>
           <button
             className={styles["refresh-button"]}
             type="button"
@@ -37,7 +56,7 @@ export function LessonFeed({
             <span className={styles["refresh-label"]}>{feed.isRefreshing ? "Loading…" : "Fresh ideas"}</span>
           </button>
           <button
-            className={feed.savedOnly
+            className={feed.view === "saved"
               ? `${styles["saved-button"]} ${styles["saved-button--active"]}`
               : styles["saved-button"]}
             type="button"
@@ -46,12 +65,28 @@ export function LessonFeed({
                 ? `${feed.saved.size} saved ${feed.saved.size === 1 ? "lesson" : "lessons"}`
                 : "Saved lessons"
             }
-            aria-pressed={feed.savedOnly}
-            onClick={feed.toggleSavedView}
+            aria-pressed={feed.view === "saved"}
+            onClick={() => feed.changeView(feed.view === "saved" ? "all" : "saved")}
           >
             <BookmarkIcon filled={feed.saved.size > 0} />
             <span>Saved</span>
             {feed.saved.size > 0 && <span className={styles["saved-count"]}>{feed.saved.size}</span>}
+          </button>
+          <button
+            className={feed.view === "liked"
+              ? `${styles["liked-button"]} ${styles["saved-button--active"]}`
+              : styles["liked-button"]}
+            type="button"
+            aria-label={
+              feed.liked.size
+                ? `${feed.liked.size} liked ${feed.liked.size === 1 ? "lesson" : "lessons"}`
+                : "Liked lessons"
+            }
+            aria-pressed={feed.view === "liked"}
+            onClick={() => feed.changeView(feed.view === "liked" ? "all" : "liked")}
+          >
+            <HeartIcon filled={feed.view === "liked"} />
+            <span>Liked</span>
           </button>
           <AccountMenu
             authEnabled={authEnabled}
@@ -82,12 +117,37 @@ export function LessonFeed({
         aria-label="Bite-sized lessons"
         aria-busy={feed.isRefreshing}
       >
-        {feed.savedOnly && feed.visibleLessons.length === 0 && (
+        {feed.visibleLessons.length === 0 && (
           <div className={styles["empty-feed"]}>
-            <BookmarkIcon />
-            <h1>No saved lessons yet</h1>
-            <p>Use the bookmark on any idea you want to return to later.</p>
-            <button type="button" onClick={feed.toggleSavedView}>Explore lessons</button>
+            {feed.view === "liked" ? <HeartIcon /> : <BookmarkIcon />}
+            <h1>
+              {feed.query
+                ? "No lessons match your search"
+                : feed.view === "saved"
+                  ? "No saved lessons yet"
+                  : feed.view === "liked"
+                    ? "No liked lessons yet"
+                    : "No lessons found"}
+            </h1>
+            <p>
+              {feed.query
+                ? "Try another phrase or clear one of the active filters."
+                : feed.view === "saved"
+                  ? "Use the bookmark on any idea you want to return to later."
+                  : feed.view === "liked"
+                    ? "Like an idea and it will appear here."
+                    : "Try another category or refresh the ideas."}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                feed.changeQuery("");
+                feed.changeView("all");
+                feed.changeCategory("For you");
+              }}
+            >
+              Explore all lessons
+            </button>
           </div>
         )}
         {feed.visibleLessons.map((lesson, index) => (

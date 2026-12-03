@@ -42,6 +42,25 @@ test("shows saved lessons in a dedicated view", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No saved lessons yet" })).toBeVisible();
 });
 
+test("combines search, category, and liked filters", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Like lesson" }).first().click();
+  await expect(page.getByRole("button", { name: "Unlike lesson" })).toHaveCount(1);
+
+  await page.getByRole("button", { name: "Science", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search lessons" }).fill("Venus");
+  await page.getByRole("button", { name: "1 liked lesson" }).click();
+
+  await expect(page).toHaveURL(/view=liked/);
+  await expect(page).toHaveURL(/category=Science/);
+  await expect(page).toHaveURL(/q=Venus/);
+  await expect(page.locator("article")).toHaveCount(1);
+
+  await page.reload();
+  await expect(page.getByRole("searchbox", { name: "Search lessons" })).toHaveValue("Venus");
+  await expect(page.locator("article")).toHaveCount(1);
+});
+
 test("does not overflow horizontally on a phone", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"));
   await page.goto("/");

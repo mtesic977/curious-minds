@@ -7,6 +7,8 @@ A responsive Next.js learning feed for discovering short, source-linked ideas ac
 - Vertical, snap-scrolling lesson feed
 - Responsive phone, tablet, desktop, and landscape layouts
 - Topic filters
+- Text search across titles, summaries, takeaways, categories, and sources
+- Composable URL filters for saved, liked, category, and search views
 - Like, save, share, and refresh interactions
 - Dedicated saved-lessons view and shareable `?view=saved` URL
 - Anonymous likes and saves persisted in PostgreSQL across reloads

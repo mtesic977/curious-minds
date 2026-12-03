@@ -19,6 +19,58 @@
   gap: 14px;
 }
 
+.search-box {
+  display: flex;
+  width: min(230px, 22vw);
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 52%);
+}
+
+.search-box:focus-within {
+  border-color: #86a48d;
+  box-shadow: 0 0 0 3px rgb(101 140 111 / 10%);
+}
+
+.search-box svg {
+  width: 17px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.8;
+}
+
+.search-box input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+}
+
+.search-box input::placeholder {
+  color: #7d887f;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .saved-button {
   position: relative;
     gap: 8px;
@@ -27,6 +79,22 @@
     background: transparent;
     cursor: pointer;
     min-height: 44px;
+}
+
+.liked-button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.liked-button svg {
+  width: 20px;
 }
 
 .saved-button svg {
@@ -243,6 +311,30 @@
 
 .saved-button {
   padding: 8px 4px;
+}
+
+.search-box {
+  position: absolute;
+  top: 76px;
+  left: 18px;
+  width: calc(100% - 36px);
+  min-height: 40px;
+  background: rgb(248 250 239 / 94%);
+}
+
+.liked-button span,
+.saved-button span:not(.saved-count) {
+  display: none;
+}
+
+.liked-button {
+  min-width: 44px;
+  justify-content: center;
+  padding: 8px 4px;
+}
+
+.category-bar {
+  margin-top: 48px;
 }
 
 .refresh-button {
