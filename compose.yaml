@@ -1,0 +1,49 @@
+name: curious-minds
+
+services:
+  database:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-curious_minds}
+      POSTGRES_USER: ${POSTGRES_USER:-curious}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - curious-minds-network
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      LESSON_DATA_SOURCE: postgres
+      DATABASE_URL: postgresql://${POSTGRES_USER:-curious}:${POSTGRES_PASSWORD:-change-me}@database:5432/${POSTGRES_DB:-curious_minds}
+      DATABASE_SSL: "false"
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - curious-minds-network
+
+volumes:
+  postgres-data:
+
+networks:
+  curious-minds-network:
+    driver: bridge
