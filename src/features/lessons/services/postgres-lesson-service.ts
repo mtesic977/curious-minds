@@ -44,6 +44,7 @@ export class PostgresLessonService implements LessonService {
         accent,
         illustration
       FROM lessons
+      WHERE status = 'published'
       ORDER BY id ASC
     `);
 

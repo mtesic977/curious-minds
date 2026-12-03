@@ -16,6 +16,7 @@ A responsive Next.js learning feed for discovering short, source-linked ideas ac
 - Application and database health checks
 - GitHub sign-in through Auth.js
 - Automatic migration of anonymous likes and saves into the authenticated account
+- Protected lesson administration for creating, editing, drafting, and publishing content
 
 ## Tech stack
 
@@ -119,6 +120,7 @@ Set `DATABASE_SSL=true` when the hosted PostgreSQL provider requires SSL.
 | `AUTH_URL` | Canonical application URL used by Auth.js |
 | `AUTH_GITHUB_ID` | GitHub OAuth application client ID |
 | `AUTH_GITHUB_SECRET` | GitHub OAuth application client secret |
+| `ADMIN_EMAILS` | Comma-separated account emails allowed to access lesson administration |
 
 For Docker Compose, the app service is always configured to use PostgreSQL.
 
@@ -169,6 +171,22 @@ https://your-domain.example/api/auth/callback/github
 
 Also set `AUTH_URL` to the production origin and `COOKIE_SECURE=true`.
 
+## Lesson administration
+
+Set `ADMIN_EMAILS` to the GitHub email address that should curate content:
+
+```env
+ADMIN_EMAILS=you@example.com
+```
+
+Sign in with GitHub, open the account menu, and select **Manage lessons**, or visit:
+
+```text
+http://localhost:3000/admin/lessons
+```
+
+The route and API return 404 unless the authenticated email is in `ADMIN_EMAILS`. Lessons can be saved as drafts without appearing in the public feed, then published after review. Only manually curated source links using HTTPS are accepted.
+
 ## Commands
 
 ```powershell
@@ -199,6 +217,7 @@ src/
     api/
       health/
       interactions/
+      admin/
       lessons/
       auth/
     layout.tsx

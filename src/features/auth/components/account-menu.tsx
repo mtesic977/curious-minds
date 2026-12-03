@@ -82,6 +82,11 @@ export function AccountMenu({
             {session.user.email && <span>{session.user.email}</span>}
           </div>
           <div className="account-menu-divider" />
+          {session.isAdmin && (
+            <a className="account-menu-action" role="menuitem" href="/admin/lessons">
+              Manage lessons
+            </a>
+          )}
           <button
             className="account-menu-action"
             type="button"

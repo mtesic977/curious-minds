@@ -2,6 +2,7 @@ import PostgresAdapter from "@auth/pg-adapter";
 import NextAuth from "next-auth";
 import GitHub from "next-auth/providers/github";
 import { getDatabasePool } from "@/lib/database";
+import { isAdminSession } from "@/features/admin/authorization";
 
 export const authEnabled = Boolean(
   process.env.DATABASE_URL &&
@@ -37,6 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           image: user.image,
         },
+        isAdmin: isAdminSession({ ...session, user }),
       };
     },
   },

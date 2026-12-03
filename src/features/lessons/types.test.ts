@@ -3,6 +3,7 @@ import {
   isInteractionState,
   isLesson,
   isLessonResponse,
+  validateLessonDraft,
   type Lesson,
 } from "@/features/lessons/types";
 
@@ -22,6 +23,37 @@ const lesson: Lesson = {
 describe("lesson runtime validation", () => {
   it("accepts a complete lesson", () => {
     expect(isLesson(lesson)).toBe(true);
+  });
+
+  describe("lesson draft validation", () => {
+    const draft = {
+      ...lesson,
+      title: "A valid admin lesson",
+      summary: "This is a sufficiently detailed summary for validation.",
+      takeaway: "This is a sufficiently detailed takeaway for review.",
+      status: "draft",
+    };
+
+    it("trims and accepts a valid draft", () => {
+      const result = validateLessonDraft({ ...draft, title: "  A valid admin lesson  " });
+      expect(result.valid).toBe(true);
+      if (result.valid) expect(result.lesson.title).toBe("A valid admin lesson");
+    });
+
+    it("requires an HTTPS source URL", () => {
+      const result = validateLessonDraft({ ...draft, sourceUrl: "http://example.com" });
+      expect(result.valid).toBe(false);
+      if (!result.valid) expect(result.errors.sourceUrl).toBeDefined();
+    });
+
+    it("rejects content that is too short", () => {
+      const result = validateLessonDraft({ ...draft, title: "Short", summary: "Brief" });
+      expect(result.valid).toBe(false);
+      if (!result.valid) {
+        expect(result.errors.title).toBeDefined();
+        expect(result.errors.summary).toBeDefined();
+      }
+    });
   });
 
   it.each([
