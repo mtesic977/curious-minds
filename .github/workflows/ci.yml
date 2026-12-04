@@ -46,8 +46,10 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run lint
-      - run: npm test
+      - run: npm run lint:web
+      - run: npm run test:web
+      - run: npm run typecheck:mobile
+      - run: npm run test:mobile
 
       - name: Apply migrations
         env:
@@ -59,7 +61,8 @@ jobs:
           chmod +x db/migrations/run-migrations.sh
           sed "s|/migrations/|$PWD/db/migrations/|g" db/migrations/run-migrations.sh | sh
 
-      - run: npm run build
+      - run: npm run build:web
+      - run: npm exec --workspace @curious-minds/mobile -- expo export --platform android --output-dir dist
 
   e2e:
     runs-on: ubuntu-latest
@@ -75,7 +78,7 @@ jobs:
       - name: Start application stack
         run: docker compose up --build -d
       - name: Run browser tests
-        run: npm run test:e2e
+        run: npm run test:e2e:web
       - if: always()
         run: docker compose logs
       - if: always()

@@ -27,7 +27,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: web/Dockerfile
     restart: unless-stopped
     environment:
       LESSON_DATA_SOURCE: postgres

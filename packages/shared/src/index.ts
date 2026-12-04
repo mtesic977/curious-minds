@@ -32,9 +32,20 @@ export type LessonDraft = Omit<Lesson, "id"> & {
   status: "draft" | "published";
 };
 
-export type LessonValidationErrors = Partial<Record<keyof Omit<LessonDraft, "id" | "status">, string>>;
+export type LessonValidationErrors = Partial<
+  Record<keyof Omit<LessonDraft, "id" | "status">, string>
+>;
 
-export function validateLessonDraft(value: unknown):
+export type InteractionKind = "liked" | "saved";
+
+export type InteractionState = {
+  likedLessonIds: number[];
+  savedLessonIds: number[];
+};
+
+export function validateLessonDraft(
+  value: unknown,
+):
   | { valid: true; lesson: LessonDraft }
   | { valid: false; errors: LessonValidationErrors } {
   const draft = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
@@ -62,8 +73,7 @@ export function validateLessonDraft(value: unknown):
     errors.sourceUrl = "A valid HTTPS source URL is required.";
   } else {
     try {
-      const url = new URL(draft.sourceUrl);
-      if (url.protocol !== "https:") throw new Error("Invalid protocol");
+      if (new URL(draft.sourceUrl).protocol !== "https:") throw new Error("Invalid protocol");
     } catch {
       errors.sourceUrl = "A valid HTTPS source URL is required.";
     }
@@ -98,16 +108,8 @@ export function validateLessonDraft(value: unknown):
   };
 }
 
-export type InteractionKind = "liked" | "saved";
-
-export type InteractionState = {
-  likedLessonIds: number[];
-  savedLessonIds: number[];
-};
-
 export function isInteractionState(value: unknown): value is InteractionState {
   if (!value || typeof value !== "object") return false;
-
   const state = value as Record<string, unknown>;
   return (
     Array.isArray(state.likedLessonIds) &&
@@ -119,7 +121,6 @@ export function isInteractionState(value: unknown): value is InteractionState {
 
 export function isLesson(value: unknown): value is Lesson {
   if (!value || typeof value !== "object") return false;
-
   const lesson = value as Record<string, unknown>;
   return (
     typeof lesson.id === "number" &&
@@ -133,7 +134,6 @@ export function isLesson(value: unknown): value is Lesson {
 
 export function isLessonResponse(value: unknown): value is LessonResponse {
   if (!value || typeof value !== "object") return false;
-
   const response = value as Record<string, unknown>;
   return (
     Array.isArray(response.lessons) &&

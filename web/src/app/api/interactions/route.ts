@@ -3,14 +3,16 @@ import { getAnonymousSessionHash } from "@/features/lessons/server/anonymous-ses
 import { lessonService } from "@/features/lessons/services/lesson-service";
 import type { InteractionKind } from "@/features/lessons/types";
 import { auth } from "@/lib/auth";
+import { resolveMobilePrincipal } from "@/features/auth/mobile-session";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const sessionHash = await getAnonymousSessionHash();
+    const mobile = await resolveMobilePrincipal(request);
+    const sessionHash = mobile?.sessionHash ?? await getAnonymousSessionHash();
     const session = await auth();
-    const userId = session?.user?.id;
+    const userId = mobile?.userId ?? session?.user?.id;
     if (userId) {
       await lessonService.migrateAnonymousInteractions(sessionHash, userId);
     }
@@ -44,9 +46,10 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "Invalid interaction." }, { status: 400 });
     }
 
-    const sessionHash = await getAnonymousSessionHash();
+    const mobile = await resolveMobilePrincipal(request);
+    const sessionHash = mobile?.sessionHash ?? await getAnonymousSessionHash();
     const session = await auth();
-    const userId = session?.user?.id;
+    const userId = mobile?.userId ?? session?.user?.id;
     if (userId) {
       await lessonService.migrateAnonymousInteractions(sessionHash, userId);
     }

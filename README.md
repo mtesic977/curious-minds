@@ -2,6 +2,8 @@
 
 A responsive Next.js learning feed for discovering short, source-linked ideas across science, nature, technology, health, and the human mind.
 
+The repository is an npm-workspaces monorepo containing the Next.js web app, an Expo React Native app, and shared cross-platform lesson contracts.
+
 ## Features
 
 - Vertical, snap-scrolling lesson feed
@@ -21,6 +23,8 @@ A responsive Next.js learning feed for discovering short, source-linked ideas ac
 - Automatic migration of anonymous likes and saves into the authenticated account
 - GitHub Actions CI for linting, unit tests, migrations, builds, and browser tests
 - Protected lesson administration for creating, editing, drafting, and publishing content
+- Expo mobile app with feed, discovery, Saved, Liked, and profile screens
+- Native anonymous persistence and GitHub sign-in through secure deep links
 
 ## Tech stack
 
@@ -30,6 +34,7 @@ A responsive Next.js learning feed for discovering short, source-linked ideas ac
 - PostgreSQL 17
 - `pg` connection pool
 - Docker and Docker Compose
+- Expo 58 / React Native
 
 ## Quick start with Docker
 
@@ -93,7 +98,7 @@ Install and start:
 
 ```powershell
 npm install
-npm run dev
+npm run dev:web
 ```
 
 By default, local development uses the seed lessons in memory. To use a separately running PostgreSQL instance:
@@ -107,6 +112,62 @@ By default, local development uses the seed lessons in memory. To use a separate
 Then restart the development server.
 
 Set `DATABASE_SSL=true` when the hosted PostgreSQL provider requires SSL.
+
+## Run the mobile app
+
+Start the web/API stack first:
+
+```powershell
+docker compose up -d
+```
+
+Create the mobile environment file:
+
+```powershell
+Copy-Item mobile\.env.example mobile\.env
+```
+
+Set `EXPO_PUBLIC_API_URL`:
+
+- Android emulator: `http://10.0.2.2:3000`
+- iOS simulator: `http://localhost:3000`
+- Physical phone: your computer's LAN address, such as `http://192.168.1.20:3000`
+
+Leave it empty only when using the expected simulator/emulator defaults:
+
+```env
+EXPO_PUBLIC_API_URL=
+```
+
+Start Expo from the repository root:
+
+```powershell
+npm run start:mobile
+```
+
+For reliable native testing on Windows:
+
+```powershell
+npm run start:mobile -- -- --lan --clear
+```
+
+Scan the QR code with Expo Go. The phone and PC must be on the same Wi-Fi network.
+
+Find the PC's API address on Windows with:
+
+```powershell
+Get-NetIPAddress -AddressFamily IPv4 |
+  Where-Object IPAddress -like '192.168.*' |
+  Select-Object InterfaceAlias, IPAddress
+```
+
+Verify the API URL before opening Expo:
+
+```powershell
+curl.exe http://YOUR-PC-LAN-IP:3000/api/lessons
+```
+
+Expo native sessions use `expo-secure-store`. Expo web uses browser `localStorage` for local development. Never put private credentials in a variable named `EXPO_PUBLIC_*`, because Expo embeds those values into the mobile bundle.
 
 ## Environment variables
 
@@ -125,6 +186,7 @@ Set `DATABASE_SSL=true` when the hosted PostgreSQL provider requires SSL.
 | `AUTH_GITHUB_ID` | GitHub OAuth application client ID |
 | `AUTH_GITHUB_SECRET` | GitHub OAuth application client secret |
 | `ADMIN_EMAILS` | Comma-separated account emails allowed to access lesson administration |
+| `EXPO_PUBLIC_API_URL` | Public API origin embedded in the Expo app |
 
 For Docker Compose, the app service is always configured to use PostgreSQL.
 
@@ -137,6 +199,12 @@ For Docker Compose, the app service is always configured to use PostgreSQL.
 Application name: Curious Minds
 Homepage URL: http://localhost:3000
 Authorization callback URL: http://localhost:3000/api/auth/callback/github
+```
+
+For mobile OAuth, add this second callback URL:
+
+```text
+http://localhost:3000/api/auth/mobile/callback
 ```
 
 3. Copy the client ID and generate a client secret.
@@ -194,19 +262,21 @@ The route and API return 404 unless the authenticated email is in `ADMIN_EMAILS`
 ## Commands
 
 ```powershell
-npm run dev
-npm run build
-npm start
-npm run lint
-npm test
-npm run test:e2e
+npm run dev:web
+npm run build:web
+npm run lint:web
+npm run test:web
+npm run test:e2e:web
+npm run typecheck:mobile
+npm run test:mobile
+npm run export:mobile
 ```
 
 Start Docker before running the Playwright suite:
 
 ```powershell
 docker compose up -d
-npm run test:e2e
+npm run test:e2e:web
 ```
 
 Override the tested host with `PLAYWRIGHT_BASE_URL` when the app runs on another URL.
@@ -219,35 +289,26 @@ Production hosting is intentionally provider-neutral for now. The Docker stack i
 
 ## Architecture
 
-The project uses a feature-first Next.js structure:
+The repository is organized as a small npm workspace monorepo:
 
 ```text
-src/
-  app/
-    api/
-      health/
-      interactions/
-      admin/
-      lessons/
-      auth/
-    layout.tsx
-    page.tsx
-  features/
-    auth/           # Client session provider
-    lessons/
-      api/          # Browser-side API calls
-      components/   # Feature UI components
-      data/         # Local seed lessons
-      hooks/        # Feed state and interactions
-      services/     # Local and PostgreSQL data sources
-      server/       # Anonymous-session helpers
-      types.ts      # Domain types and runtime validation
-  components/       # Shared UI primitives
-  lib/              # Auth.js and database configuration
-  types/            # Module type augmentation
+web/
+  src/app/           # Next.js routes
+  src/features/      # Web feature modules
+mobile/
+  app/               # Expo Router tabs
+  src/components/    # Native UI
+  src/providers/     # Mobile app state
+  src/lib/           # API and secure-session client
+packages/
+  shared/            # Lesson types and runtime validation
+db/
+  migrations/        # PostgreSQL schema
 ```
 
-The initial page is rendered by a Server Component. Client interactions live in a dedicated hook, while browser requests and server-only database access are kept in separate modules.
+The web initial page is rendered by a Server Component. Expo uses the same lesson and interaction APIs, keeps session tokens in `expo-secure-store`, and merges anonymous mobile likes/saves after GitHub sign-in.
+
+The Expo web development fallback stores only development session tokens in `localStorage`; native iOS and Android always use `expo-secure-store`.
 
 ## Database initialization
 
@@ -310,10 +371,66 @@ After changing GitHub settings, retry sign-in. After changing `.env`, recreate t
 docker compose up --build -d
 ```
 
+## Mobile troubleshooting
+
+### `Could not load lessons: Failed to fetch`
+
+The Expo client cannot reach `EXPO_PUBLIC_API_URL`.
+
+1. Confirm Docker is running and the API responds locally:
+
+```powershell
+curl.exe http://localhost:3000/api/health
+curl.exe http://localhost:3000/api/lessons
+```
+
+2. Do not use `localhost` from a physical phone; `localhost` refers to the phone itself. Set the PC's LAN IP in `mobile\.env`:
+
+```env
+EXPO_PUBLIC_API_URL=http://192.168.8.2:3000
+```
+
+3. Verify the phone can reach the same URL:
+
+```powershell
+curl.exe http://192.168.8.2:3000/api/lessons
+```
+
+4. Keep the phone and PC on the same Wi-Fi network and allow port `3000` through the Windows firewall if prompted.
+
+5. Restart Expo after changing `.env`, because Expo environment variables are embedded at startup:
+
+```powershell
+npm run start:mobile -- -- --lan --clear
+```
+
+### `ExpoSecureStore.default.getValueWithKeyAsync is not a function`
+
+This occurs when running the Expo web target. The app now selects platform-specific storage automatically:
+
+- Native iOS/Android: `expo-secure-store`
+- Expo web: `localStorage`
+
+Restart with cache cleared after updating:
+
+```powershell
+npm run start:mobile -- -- --clear
+```
+
+Use Expo Go’s native QR target on a phone when testing secure storage and OAuth.
+
+### Expo is using the wrong port
+
+If port `8081` is occupied, Expo selects another port. Stop previous Expo terminals and start one clean process:
+
+```powershell
+npm run start:mobile -- -- --lan --clear
+```
+
 ## Roadmap
 
 - User profile and account settings
 - External educational content providers
-- Search and personalized recommendations
-- Continuous integration
-- Production migration runner
+- Personalized recommendations
+- Offline mobile caching and push notifications
+- Production hosting selection

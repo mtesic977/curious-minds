@@ -1,5 +1,6 @@
-node_modules
-.next
+**/node_modules
+**/.next
+**/.expo
 .git
 .github
 .vscode
@@ -8,6 +9,6 @@ node_modules
 !.env.example
 *.log
 README.md
-db
-docker-compose*.yml
-compose*.yaml
+test-results
+playwright-report
+coverage

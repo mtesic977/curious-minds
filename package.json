@@ -1,33 +1,30 @@
 {
-  "name": "curious-minds",
+  "name": "curious-minds-monorepo",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "web",
+    "mobile",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "dev:web": "npm run dev --workspace @curious-minds/web",
+    "build:web": "npm run build --workspace @curious-minds/web",
+    "test:web": "npm test --workspace @curious-minds/web",
+    "lint:web": "npm run lint --workspace @curious-minds/web",
+    "start:mobile": "npm start --workspace @curious-minds/mobile",
+    "typecheck:mobile": "npm run typecheck --workspace @curious-minds/mobile",
+    "test:mobile": "npm test --workspace @curious-minds/mobile",
+    "test:e2e:web": "npm run test:e2e --workspace @curious-minds/web",
+    "export:mobile": "npm exec --workspace @curious-minds/mobile -- expo export",
+    "check": "npm run lint:web && npm run test:web && npm run typecheck:mobile"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "dependencies": {
-    "@auth/pg-adapter": "1.11.3",
-    "next": "16.4.6",
-    "next-auth": "5.0.0-beta.32",
-    "pg": "8.23.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@playwright/test": "1.65.2",
-    "@types/node": "26.6.6",
-    "@types/pg": "8.23.1",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0",
-    "eslint": "9.39.5",
-    "eslint-config-next": "16.4.6",
-    "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "react-dom": "19.3.0",
+    "react-native-web": "^0.21.4"
   }
 }
