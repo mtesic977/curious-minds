@@ -159,6 +159,7 @@ export function LessonFeed({
             saved={feed.saved.has(lesson.id)}
             likePending={feed.pendingInteractions.has(`liked:${lesson.id}`)}
             savePending={feed.pendingInteractions.has(`saved:${lesson.id}`)}
+            active={feed.activeId === lesson.id}
             onLike={() => feed.toggleLiked(lesson.id)}
             onSave={() => feed.toggleSaved(lesson.id)}
             onShare={() => feed.share(lesson)}

@@ -1,6 +1,7 @@
 import { Tabs } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppProvider } from "@/providers/app-provider";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 
 export default function RootLayout() {
   return (
@@ -9,15 +10,14 @@ export default function RootLayout() {
         <Tabs
           screenOptions={{
             headerShown: false,
-            tabBarActiveTintColor: "#173d2e",
-            tabBarInactiveTintColor: "#7a857d",
             tabBarStyle: {
-              minHeight: 68,
-              paddingTop: 7,
-              backgroundColor: "#f8faef",
-              borderTopColor: "#dfe5da",
+              height: 72,
+              paddingBottom: 0,
+              backgroundColor: "transparent",
+              borderTopWidth: 0,
             },
           }}
+          tabBar={(props) => <MobileTabBar {...props} />}
         >
           <Tabs.Screen name="index" options={{ title: "For you" }} />
           <Tabs.Screen name="discover" options={{ title: "Discover" }} />

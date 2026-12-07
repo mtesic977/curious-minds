@@ -316,6 +316,39 @@ PostgreSQL initializes a new database from the files in `db/migrations`. A dedic
 
 The same tracked runner can be executed against a production PostgreSQL connection by supplying `PGHOST`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD`. Keep the current runner until a more advanced migration platform is required.
 
+## Content sourcing
+
+Content APIs are best used to discover and fact-check candidates, not to publish raw responses. Every imported card should pass through the draft workflow and become an original short summary linked to its source.
+
+Recommended source APIs:
+
+- [Wikimedia/MediaWiki](https://www.mediawiki.org/wiki/API:Main_page) for broad concepts and topic discovery. Content is usually CC BY-SA/GFDL, so attribution and licensing must travel with imported material.
+- [NASA Open APIs](https://api.nasa.gov/) for astronomy, Earth science, and science imagery. A free API key is recommended for sustained use.
+- [MedlinePlus Web Service](https://medlineplus.gov/about/developers/webservices/) for trusted health-topic discovery. It is free and does not require registration, but health cards still require editorial review.
+- [OpenAlex](https://help.openalex.org/api/) for research topics and paper metadata. Use it to locate primary research, not to expose raw abstracts as lessons.
+- [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) for DOI metadata and publication links. Prefer the polite API pool and identify the application with a contact email.
+
+Recommended curation pipeline:
+
+1. Fetch a candidate and store `source_provider`, `source_document_id`, and source/license metadata.
+2. Reject duplicates by source ID, URL, and normalized title.
+3. Generate or write an original 10–20 second summary and takeaway.
+4. Require source verification and editorial approval.
+5. Save as `draft`; publish only after review.
+6. Re-check health content and time-sensitive facts periodically.
+
+The current migration adds twelve manually curated lessons and source metadata fields. Run:
+
+```powershell
+docker compose up -d --build
+```
+
+or rerun only migrations:
+
+```powershell
+docker compose run --rm migrate
+```
+
 ## Docker troubleshooting
 
 ### `npipe:////./pipe/docker_engine` or “docker engine is not running”

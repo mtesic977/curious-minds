@@ -1,9 +1,37 @@
 import type { Lesson } from "@/features/lessons/types";
 import styles from "./lesson-art.module.css";
 
-export function LessonArt({ type }: { type: Lesson["illustration"] }) {
+export function LessonArt({
+  type,
+  active = false,
+  category,
+}: {
+  type: Lesson["illustration"];
+  active?: boolean;
+  category: Lesson["category"];
+}) {
+  const prompt = {
+    Science: "Observe",
+    Nature: "Discover",
+    Mind: "Think",
+    Technology: "Decode",
+    Health: "Feel better",
+  }[category];
+
   return (
-    <div className={styles["lesson-art"]} aria-hidden="true">
+    <div
+      className={`${styles["lesson-art"]} ${active ? styles["lesson-art--active"] : ""}`}
+      aria-hidden="true"
+      data-motion={type}
+    >
+      <div className={styles["curiosity-sequence"]}>
+        <span className={styles["sequence-kicker"]}>{prompt}</span>
+        <span className={styles["sequence-line"]} />
+        <span className={styles["sequence-word"]}>A new idea</span>
+        <span className={`${styles.particle} ${styles["particle--one"]}`} />
+        <span className={`${styles.particle} ${styles["particle--two"]}`} />
+        <span className={`${styles.particle} ${styles["particle--three"]}`} />
+      </div>
       {type === "orbit" && (
         <>
           <span className={`${styles.planet} ${styles["planet--large"]}`} />

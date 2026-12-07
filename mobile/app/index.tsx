@@ -10,7 +10,6 @@ export default function ForYouScreen() {
       <ScreenState>
         <View style={styles.header}>
           <Text style={styles.logo}>✦ curious minds</Text>
-          <Text style={styles.subtitle}>A fresh idea in a few seconds.</Text>
         </View>
         <LessonFeed lessons={lessons} />
       </ScreenState>
@@ -20,7 +19,6 @@ export default function ForYouScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#f8faef" },
-  header: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 4 },
-  logo: { color: "#173d2e", fontSize: 21, fontWeight: "800" },
-  subtitle: { marginTop: 4, color: "#6b766d", fontSize: 13 },
+  header: { paddingHorizontal: 16, paddingTop: 7, paddingBottom: 2 },
+  logo: { color: "#173d2e", fontSize: 18, fontWeight: "800" },
 });

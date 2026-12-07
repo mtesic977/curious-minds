@@ -9,6 +9,7 @@ import {
   SparkIcon,
 } from "@/components/icons";
 import styles from "./lesson-card.module.css";
+import { useReadingProgress } from "@/features/lessons/components/use-reading-progress";
 
 type LessonCardProps = {
   index: number;
@@ -17,6 +18,7 @@ type LessonCardProps = {
   saved: boolean;
   likePending: boolean;
   savePending: boolean;
+  active: boolean;
   onLike: () => void;
   onSave: () => void;
   onShare: () => void;
@@ -29,22 +31,37 @@ export function LessonCard({
   saved,
   likePending,
   savePending,
+  active,
   onLike,
   onSave,
   onShare,
 }: LessonCardProps) {
+  const progress = useReadingProgress(lesson.readTime, active);
+
   return (
     <article
-      className={styles.lesson}
+      className={`${styles.lesson} ${active ? styles["lesson--active"] : ""}`}
       id={`lesson-${lesson.id}`}
       data-lesson-id={lesson.id}
-      style={{ "--accent": lesson.accent } as CSSProperties}
+      style={{
+        "--accent": lesson.accent,
+        "--reading-progress": progress,
+      } as CSSProperties}
     >
+      <div className={styles["reading-progress"]} aria-hidden="true" />
       <div className={styles["lesson-number"]} aria-hidden="true">
         {String(index + 1).padStart(2, "0")}
       </div>
-      <LessonArt type={lesson.illustration} />
+      <LessonArt
+        type={lesson.illustration}
+        category={lesson.category}
+        active={active}
+      />
       <div className={styles["lesson-content"]}>
+        <div className={styles["curiosity-hook"]}>
+          <SparkIcon />
+          <span>One idea that changes the way you see {lesson.category.toLowerCase()}</span>
+        </div>
         <div className={styles["lesson-meta"]}>
           <span>{lesson.category}</span>
           <span className={styles["meta-dot"]} />

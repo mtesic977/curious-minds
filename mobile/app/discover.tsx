@@ -59,11 +59,11 @@ export default function DiscoverScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#f8faef" },
-  header: { paddingHorizontal: 16, paddingTop: 12 },
-  title: { color: "#152019", fontSize: 30, fontWeight: "800" },
+  header: { paddingHorizontal: 14, paddingTop: 7 },
+  title: { color: "#152019", fontSize: 24, fontWeight: "800" },
   search: {
-    marginTop: 14,
-    minHeight: 46,
+    marginTop: 9,
+    minHeight: 40,
     paddingHorizontal: 16,
     borderColor: "#d5ded2",
     borderRadius: 14,
@@ -71,11 +71,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     fontSize: 15,
   },
-  categories: { marginTop: 12, marginBottom: 4 },
+  categories: { marginTop: 8, marginBottom: 2 },
   category: {
     marginRight: 8,
     paddingHorizontal: 15,
-    paddingVertical: 9,
+    paddingVertical: 7,
     borderColor: "#d5ded2",
     borderRadius: 999,
     borderWidth: 1,

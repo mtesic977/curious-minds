@@ -1,4 +1,5 @@
-import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { useRef, useState } from "react";
 import type { Lesson } from "@curious-minds/shared";
 import { LessonCard } from "@/components/lesson-card";
 import { useApp } from "@/providers/app-provider";
@@ -15,6 +16,16 @@ export function LessonFeed({
   emptyText = "Try another category or search.",
 }: LessonFeedProps) {
   const { liked, saved, refreshing, refresh, toggleInteraction } = useApp();
+  const { height: windowHeight } = useWindowDimensions();
+  const [availableHeight, setAvailableHeight] = useState(windowHeight);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 65 }).current;
+  const onViewableItemsChanged = useRef(({ viewableItems }: {
+    viewableItems: Array<{ index: number | undefined }>;
+  }) => {
+    const next = viewableItems.find((item) => item.index !== null)?.index;
+    if (next !== null && next !== undefined) setActiveIndex(next);
+  }).current;
 
   if (!lessons.length) {
     return (
@@ -27,29 +38,63 @@ export function LessonFeed({
   }
 
   return (
-    <FlatList
-      data={lessons}
-      keyExtractor={(lesson) => String(lesson.id)}
-      contentContainerStyle={styles.list}
-      showsVerticalScrollIndicator={false}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />}
-      renderItem={({ item }) => (
-        <LessonCard
-          lesson={item}
-          liked={liked.has(item.id)}
-          saved={saved.has(item.id)}
-          onLike={() => void toggleInteraction(item.id, "liked")}
-          onSave={() => void toggleInteraction(item.id, "saved")}
-        />
-      )}
-    />
+    <View
+      style={styles.pager}
+      onLayout={(event) => setAvailableHeight(event.nativeEvent.layout.height)}
+    >
+      <FlatList
+        data={lessons}
+        keyExtractor={(lesson) => String(lesson.id)}
+        showsVerticalScrollIndicator={false}
+        decelerationRate="fast"
+        disableIntervalMomentum
+        pagingEnabled
+        nestedScrollEnabled
+        snapToAlignment="start"
+        snapToInterval={availableHeight}
+        bounces={false}
+        viewabilityConfig={viewabilityConfig}
+        onViewableItemsChanged={onViewableItemsChanged}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />
+        }
+        getItemLayout={(_, index) => ({
+          length: availableHeight,
+          offset: availableHeight * index,
+          index,
+        })}
+        renderItem={({ item, index }) => (
+          <View
+            style={[
+              styles.page,
+              { height: availableHeight },
+            ]}
+          >
+            <LessonCard
+              lesson={item}
+              height={availableHeight - 8}
+              active={index === activeIndex}
+              showSwipeCue={index === 0 && activeIndex === 0}
+              liked={liked.has(item.id)}
+              saved={saved.has(item.id)}
+              onLike={() => void toggleInteraction(item.id, "liked")}
+              onSave={() => void toggleInteraction(item.id, "saved")}
+            />
+          </View>
+        )}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: {
-    paddingVertical: 6,
-    paddingBottom: 24,
+  pager: {
+    flex: 1,
+    overflow: "hidden",
+  },
+  page: {
+    justifyContent: "center",
+    backgroundColor: "#f8faef",
   },
   empty: {
     flex: 1,
