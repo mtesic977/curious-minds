@@ -9,6 +9,7 @@ import type {
 } from "@/features/lessons/types";
 import { isLesson } from "@/features/lessons/types";
 import type { LessonService } from "@/features/lessons/services/lesson-service";
+import { variedLessonOrder } from "@/features/lessons/services/lesson-order";
 
 type LessonRow = {
   id: number;
@@ -66,7 +67,7 @@ export class PostgresLessonService implements LessonService {
     }
 
     return {
-      lessons,
+      lessons: variedLessonOrder(lessons),
       generatedAt: new Date().toISOString(),
     };
   }

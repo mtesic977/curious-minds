@@ -327,17 +327,22 @@ Recommended source APIs:
 - [MedlinePlus Web Service](https://medlineplus.gov/about/developers/webservices/) for trusted health-topic discovery. It is free and does not require registration, but health cards still require editorial review.
 - [OpenAlex](https://help.openalex.org/api/) for research topics and paper metadata. Use it to locate primary research, not to expose raw abstracts as lessons.
 - [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) for DOI metadata and publication links. Prefer the polite API pool and identify the application with a contact email.
+- [USGS APIs](https://www.usgs.gov/products/data-and-tools/apis) for earthquakes, water, maps, and geology.
+- [NOAA data services](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation) for weather, ocean, and climate data.
+- [GBIF](https://techdocs.gbif.org/en/openapi/) for species and biodiversity facts.
+
+The machine-readable catalog is available at `GET /api/content-sources`.
 
 Recommended curation pipeline:
 
 1. Fetch a candidate and store `source_provider`, `source_document_id`, and source/license metadata.
 2. Reject duplicates by source ID, URL, and normalized title.
-3. Generate or write an original 10–20 second summary and takeaway.
+3. Generate or write an original 25–40 second summary and takeaway.
 4. Require source verification and editorial approval.
 5. Save as `draft`; publish only after review.
 6. Re-check health content and time-sensitive facts periodically.
 
-The current migration adds twelve manually curated lessons and source metadata fields. Run:
+The migrations add source metadata, twenty manually curated lessons beyond the original five, and longer summaries. Feed order is randomized on every request while rotating categories to avoid long runs of the same topic. Run:
 
 ```powershell
 docker compose up -d --build

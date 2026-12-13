@@ -7,6 +7,7 @@ import type {
   LessonResponse,
 } from "@/features/lessons/types";
 import { PostgresLessonService } from "@/features/lessons/services/postgres-lesson-service";
+import { variedLessonOrder } from "@/features/lessons/services/lesson-order";
 
 export interface LessonService {
   getLessons(): Promise<LessonResponse>;
@@ -26,7 +27,7 @@ class LocalLessonService implements LessonService {
 
   async getLessons(): Promise<LessonResponse> {
     return {
-      lessons: structuredClone(seedLessons),
+      lessons: variedLessonOrder(structuredClone(seedLessons)),
       generatedAt: new Date().toISOString(),
     };
   }
